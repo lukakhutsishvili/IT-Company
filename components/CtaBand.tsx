@@ -25,7 +25,7 @@ export function CtaBand({ locale, dict }: CtaBandProps) {
       transition={{ duration: 0.5, ease: easeOutSoft }}
       aria-labelledby="cta-band-heading"
     >
-      <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 md:flex-row md:items-center md:justify-between sm:px-6 lg:px-8">
         <div>
           <h2
             id="cta-band-heading"

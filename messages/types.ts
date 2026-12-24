@@ -9,6 +9,8 @@ export type Dictionary = {
     quoteShort: string;
     requestAudit: string;
     contactUs: string;
+    allServices: string;
+    menu: string;
   };
   hero: {
     eyebrow: string;
@@ -48,6 +50,7 @@ export type Dictionary = {
     email: string;
     hours: string;
     hoursValue: string;
+    copy: string;
     form: {
       name: string;
       email: string;
@@ -57,6 +60,8 @@ export type Dictionary = {
       sending: string;
       success: string;
       sendAnother: string;
+      clear: string;
+      confirmClear: string;
       errors: {
         nameRequired: string;
         emailInvalid: string;
@@ -85,4 +90,14 @@ export type Dictionary = {
     notFound: string;
   };
   dashboard: { title: string; comingSoon: string };
+  toast: {
+    sent: string;
+    failed: string;
+    invalid: string;
+    copied: string;
+    copyFailed: string;
+    cleared: string;
+    close: string;
+  };
+  ui: { backToTop: string };
 };

@@ -3,10 +3,11 @@ import type { NextRequest } from "next/server";
 import { defaultLocale, isLocale } from "@/i18n/config";
 
 /**
- * Prefixes public marketing routes with a locale (en | ka | ru).
+ * Proxy (formerly "middleware" before Next.js 16): prefixes public marketing routes
+ * with a locale (en | ka | ru).
  * Skips API, Next internals, static files, and the future `/dashboard` portal.
  */
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (

@@ -15,6 +15,8 @@ const ru: Dictionary = {
     quoteShort: "Предложение",
     requestAudit: "Запросить аудит",
     contactUs: "Связаться с нами",
+    allServices: "Все услуги",
+    menu: "Меню",
   },
   hero: {
     eyebrow: "IT‑инфраструктура, которой можно доверять",
@@ -108,6 +110,7 @@ const ru: Dictionary = {
     email: "Почта",
     hours: "Часы",
     hoursValue: "Пн–Пт · 08:00–18:00 (SAST)",
+    copy: "Копировать",
     form: {
       name: "ФИО",
       email: "Рабочая почта",
@@ -117,6 +120,8 @@ const ru: Dictionary = {
       sending: "Отправка…",
       success: "Спасибо — сообщение получено. Скоро свяжемся.",
       sendAnother: "Отправить ещё",
+      clear: "Очистить",
+      confirmClear: "Очистить форму? Введённый текст будет удалён.",
       errors: {
         nameRequired: "Укажите имя.",
         emailInvalid: "Введите корректную почту.",
@@ -148,6 +153,18 @@ const ru: Dictionary = {
   dashboard: {
     title: "Портал клиента",
     comingSoon: "Закрытая зона клиента — скоро.",
+  },
+  toast: {
+    sent: "Сообщение отправлено! Скоро свяжемся с вами.",
+    failed: "Не удалось отправить. Попробуйте снова.",
+    invalid: "Исправьте отмеченные поля.",
+    copied: "Скопировано:",
+    copyFailed: "Не удалось скопировать.",
+    cleared: "Форма очищена.",
+    close: "Закрыть",
+  },
+  ui: {
+    backToTop: "Наверх",
   },
 };
 
