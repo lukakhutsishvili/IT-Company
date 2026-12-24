@@ -66,7 +66,7 @@ export default async function ServiceDetailPage({ params }: Props) {
             ← {dict.serviceDetail.back}
           </Link>
           <div
-            className={`mt-8 inline-flex h-14 w-14 items-center justify-center rounded-xl ring-1 ring-inset ${iconWrap}`}
+            className={`mt-8 flex h-14 w-14 items-center justify-center rounded-xl ring-1 ring-inset ${iconWrap}`}
           >
             <ServiceGlyph icon={s.icon} className="h-7 w-7" />
           </div>
