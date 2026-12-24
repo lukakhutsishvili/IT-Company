@@ -138,7 +138,8 @@ export function Navbar({ locale, dict, services }: NavbarProps) {
         </nav>
 
         <div className="flex items-center gap-2 lg:hidden">
-          <div className="flex rounded-lg border border-slate-800 p-0.5">
+          {/* Below 400px there is no room for it here; it moves into the menu instead. */}
+          <div className="flex rounded-lg border border-slate-800 p-0.5 max-[399px]:hidden">
             {locales.map((loc) => (
               <Link
                 key={loc}
@@ -175,6 +176,23 @@ export function Navbar({ locale, dict, services }: NavbarProps) {
             transition={{ duration: 0.28, ease: easeOutSoft }}
           >
             <div className="mx-auto flex max-w-3xl flex-col gap-1 px-4 py-4">
+              <div className="mb-2 flex gap-2 min-[400px]:hidden">
+                {locales.map((loc) => (
+                  <Link
+                    key={loc}
+                    href={`/${loc}${pathWithoutLocale === "/" ? "" : pathWithoutLocale}`}
+                    hrefLang={loc}
+                    onClick={closeMobile}
+                    className={`flex-1 rounded-lg border px-3 py-2 text-center text-xs font-bold uppercase ${
+                      loc === locale
+                        ? "border-sky-700 bg-slate-800 text-sky-400"
+                        : "border-slate-800 text-slate-400 hover:bg-slate-900 hover:text-slate-200"
+                    }`}
+                  >
+                    {localeShortLabel[loc]}
+                  </Link>
+                ))}
+              </div>
               <motion.div initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 }}>
                 <button
                   type="button"

@@ -15,10 +15,20 @@
 }
 
 body {
+  /* Safety net: nothing may widen the page sideways on phones. "clip" (not "hidden")
+     keeps the sticky header working because body does not become a scroll container. */
+  overflow-x: clip;
   background-color: var(--color-background);
   color: var(--color-foreground);
   /* Latin + Cyrillic from Noto (next/font); Georgian falls back to OS fonts with Georgian glyphs */
   font-family: var(--font-body), "Noto Sans Georgian", "DejaVu Sans", system-ui, sans-serif;
+}
+
+/* Long single words (e.g. Georgian "კიბერუსაფრთხოება") wrap instead of pushing the page sideways. */
+h1,
+h2,
+h3 {
+  overflow-wrap: anywhere;
 }
 
 ::selection {

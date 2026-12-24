@@ -70,7 +70,7 @@ export default async function ServiceDetailPage({ params }: Props) {
           >
             <ServiceGlyph icon={s.icon} className="h-7 w-7" />
           </div>
-          <h1 className="mt-6 text-4xl font-bold tracking-tight text-slate-50">{title}</h1>
+          <h1 className="mt-6 text-3xl font-bold tracking-tight text-slate-50 wrap-anywhere sm:text-4xl">{title}</h1>
           <p className="mt-4 text-lg leading-relaxed text-slate-400">{description}</p>
           <div className={`mt-10 rounded-xl border p-6 ring-1 ring-inset ${accent}`}>
             <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">
