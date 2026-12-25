@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "@/components/Button";
+import { useToast } from "@/components/Toast";
 import { contactFormSchema, type ContactFormValues } from "@/lib/contact-schema";
 import { easeOutSoft } from "@/lib/motion";
 import type { Dictionary } from "@/messages/types";
@@ -26,16 +27,18 @@ function fieldError(
 
 /**
  * Lead form: react-hook-form + Zod, posts to `/api/contact`.
+ * Feedback: inline field errors, toast notifications, and a confirm() dialog before clearing.
  */
 export function ContactForm({ dict }: ContactFormProps) {
   const [sent, setSent] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const toast = useToast();
 
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<ContactFormValues>({
     resolver: zodResolver(contactFormSchema),
     defaultValues: { name: "", email: "", company: "", message: "" },
@@ -51,10 +54,24 @@ export function ContactForm({ dict }: ContactFormProps) {
     const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
     if (!res.ok || !json.ok) {
       setServerError(dict.contact.form.errors.submitFailed);
+      toast(dict.toast.failed, "error");
       return;
     }
     reset();
     setSent(true);
+    toast(dict.toast.sent, "success");
+  }
+
+  function onInvalid() {
+    toast(dict.toast.invalid, "error");
+  }
+
+  function onClear() {
+    // Native confirmation dialog: nothing is deleted unless the user presses OK.
+    if (!window.confirm(dict.contact.form.confirmClear)) return;
+    reset();
+    setServerError(null);
+    toast(dict.toast.cleared, "info");
   }
 
   const inputClass =
@@ -85,7 +102,7 @@ export function ContactForm({ dict }: ContactFormProps) {
       ) : (
         <motion.form
           key="form"
-          onSubmit={handleSubmit(onSubmit)}
+          onSubmit={handleSubmit(onSubmit, onInvalid)}
           className="space-y-4"
           noValidate
           initial={{ opacity: 0 }}
@@ -154,9 +171,16 @@ export function ContactForm({ dict }: ContactFormProps) {
               {serverError}
             </p>
           ) : null}
-          <Button type="submit" variant="primary" className="w-full sm:w-auto" disabled={isSubmitting}>
-            {isSubmitting ? dict.contact.form.sending : dict.contact.form.submit}
-          </Button>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Button type="submit" variant="primary" className="w-full sm:w-auto" disabled={isSubmitting}>
+              {isSubmitting ? dict.contact.form.sending : dict.contact.form.submit}
+            </Button>
+            {isDirty ? (
+              <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={onClear}>
+                {dict.contact.form.clear}
+              </Button>
+            ) : null}
+          </div>
         </motion.form>
       )}
     </AnimatePresence>

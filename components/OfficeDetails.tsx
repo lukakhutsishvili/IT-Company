@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { Clock, Copy, Mail, MapPin, Phone } from "lucide-react";
+import { useToast } from "@/components/Toast";
 import { office } from "@/constants";
 import { easeOutSoft } from "@/lib/motion";
 import type { Dictionary } from "@/messages/types";
@@ -12,8 +13,33 @@ type OfficeDetailsProps = {
 
 /**
  * Office block with Lucide icons for quick visual scanning.
+ * Phone and email have a copy button that reports the result with a toast.
  */
 export function OfficeDetails({ dict }: OfficeDetailsProps) {
+  const toast = useToast();
+
+  async function copy(value: string) {
+    try {
+      if (!navigator.clipboard) throw new Error("Clipboard API unavailable");
+      await navigator.clipboard.writeText(value);
+      toast(`${dict.toast.copied} ${value}`, "success");
+    } catch {
+      toast(dict.toast.copyFailed, "error");
+    }
+  }
+
+  const copyButton = (value: string, what: string) => (
+    <button
+      type="button"
+      onClick={() => copy(value)}
+      className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-800 hover:text-sky-400"
+      aria-label={`${dict.contact.copy}: ${what}`}
+      title={dict.contact.copy}
+    >
+      <Copy className="h-3.5 w-3.5" aria-hidden />
+    </button>
+  );
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -37,13 +63,14 @@ export function OfficeDetails({ dict }: OfficeDetailsProps) {
           <Phone className="mt-0.5 h-5 w-5 shrink-0 text-sky-500/90" aria-hidden />
           <div>
             <dt className="font-medium text-slate-500">{dict.contact.phone}</dt>
-            <dd className="mt-1">
+            <dd className="mt-1 flex items-center gap-2">
               <a
                 href={`tel:${office.phone.replace(/\s/g, "")}`}
                 className="text-sky-400 hover:text-sky-300"
               >
                 {office.phone}
               </a>
+              {copyButton(office.phone, dict.contact.phone)}
             </dd>
           </div>
         </div>
@@ -51,10 +78,11 @@ export function OfficeDetails({ dict }: OfficeDetailsProps) {
           <Mail className="mt-0.5 h-5 w-5 shrink-0 text-sky-500/90" aria-hidden />
           <div>
             <dt className="font-medium text-slate-500">{dict.contact.email}</dt>
-            <dd className="mt-1">
-              <a href={`mailto:${office.email}`} className="text-sky-400 hover:text-sky-300">
+            <dd className="mt-1 flex items-center gap-2">
+              <a href={`mailto:${office.email}`} className="break-all text-sky-400 hover:text-sky-300">
                 {office.email}
               </a>
+              {copyButton(office.email, dict.contact.email)}
             </dd>
           </div>
         </div>

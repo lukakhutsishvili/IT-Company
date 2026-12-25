@@ -15,6 +15,8 @@ const en: Dictionary = {
     quoteShort: "Quote",
     requestAudit: "Request an audit",
     contactUs: "Contact us",
+    allServices: "All services",
+    menu: "Menu",
   },
   hero: {
     eyebrow: "IT infrastructure you can trust",
@@ -108,6 +110,7 @@ const en: Dictionary = {
     email: "Email",
     hours: "Hours",
     hoursValue: "Mon–Fri · 08:00–18:00 (SAST)",
+    copy: "Copy",
     form: {
       name: "Full name",
       email: "Work email",
@@ -117,6 +120,8 @@ const en: Dictionary = {
       sending: "Sending…",
       success: "Thanks—your message has been received. We'll be in touch shortly.",
       sendAnother: "Send another message",
+      clear: "Clear",
+      confirmClear: "Clear the form? Everything you typed will be deleted.",
       errors: {
         nameRequired: "Please enter your name.",
         emailInvalid: "Enter a valid work email.",
@@ -148,6 +153,18 @@ const en: Dictionary = {
   dashboard: {
     title: "Client portal",
     comingSoon: "Private client area — coming soon.",
+  },
+  toast: {
+    sent: "Message sent! We'll be in touch soon.",
+    failed: "Couldn't send your message. Please try again.",
+    invalid: "Please fix the highlighted fields.",
+    copied: "Copied:",
+    copyFailed: "Couldn't copy to clipboard.",
+    cleared: "Form cleared.",
+    close: "Close",
+  },
+  ui: {
+    backToTop: "Back to top",
   },
 };
 

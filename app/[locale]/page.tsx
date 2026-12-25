@@ -1,6 +1,7 @@
 import { CaseStudiesGrid } from "@/components/CaseStudiesGrid";
 import { CtaBand } from "@/components/CtaBand";
 import { ContactForm } from "@/components/ContactForm";
+import { CountUp } from "@/components/CountUp";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { HeroContent } from "@/components/HeroContent";
 import { OfficeDetails } from "@/components/OfficeDetails";
@@ -165,7 +166,9 @@ export default async function HomePage({ params }: PageProps) {
                   key={h.label}
                   className="rounded-xl border border-slate-800 bg-slate-900/40 p-5"
                 >
-                  <p className="text-2xl font-bold text-sky-400">{h.value}</p>
+                  <p className="text-2xl font-bold text-sky-400">
+                    <CountUp value={h.value} />
+                  </p>
                   <p className="mt-1 text-sm font-medium text-slate-300">{h.label}</p>
                 </li>
               ))}
