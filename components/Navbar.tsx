@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
@@ -39,21 +39,63 @@ export function Navbar({ locale, dict, services }: NavbarProps) {
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
 
-  const closeMobile = () => {
-    setOpen(false);
+  // Restores page scrolling; set while the mobile menu is open.
+  const unlockScroll = useRef<(() => void) | null>(null);
+
+  const openMobile = () => {
     setMobileServicesOpen(false);
+    setOpen(true);
   };
 
-  // Escape closes the mobile menu.
+  // The services submenu is collapsed on the next open, not here: collapsing it while the
+  // menu closes would start a height animation that resets the page's scroll position.
+  const closeMobile = () => {
+    // Unlock first, so a link chosen in the menu can scroll the page to its section.
+    unlockScroll.current?.();
+    setOpen(false);
+  };
+
+  // Section links in the mobile menu (e.g. "/en#contact"): close the menu, then scroll to the
+  // section ourselves. Letting the browser jump in the same click as the scroll unlock
+  // left the page where it was. Links to another page navigate normally.
+  const goToSection = (e: MouseEvent<HTMLAnchorElement>) => {
+    const url = new URL(e.currentTarget.href);
+    const target = url.hash ? document.getElementById(url.hash.slice(1)) : null;
+    closeMobile();
+    if (!target || url.pathname !== window.location.pathname) return;
+    e.preventDefault();
+    window.history.pushState(null, "", url.hash);
+    requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+
+  // While the mobile menu is open: the page behind it does not scroll, Escape closes it,
+  // and it closes by itself if the window grows to desktop width.
   useEffect(() => {
     if (!open) return;
+    const close = () => setOpen(false);
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    root.style.overflow = "hidden";
+    const unlock = () => {
+      root.style.overflow = previousOverflow;
+    };
+    unlockScroll.current = unlock;
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpen(false);
-      setMobileServicesOpen(false);
+      if (e.key === "Escape") close();
+    };
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onDesktop = (e: MediaQueryListEvent) => {
+      if (e.matches) close();
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    desktop.addEventListener("change", onDesktop);
+    return () => {
+      unlock();
+      unlockScroll.current = null;
+      document.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", onDesktop);
+    };
   }, [open]);
 
   const sectionLinks = [
@@ -64,7 +106,7 @@ export function Navbar({ locale, dict, services }: NavbarProps) {
 
   return (
     <motion.header
-      className="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md"
+      className="sticky top-0 z-55 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md"
       initial={{ y: -12, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.45, ease: easeOutSoft }}
@@ -157,7 +199,7 @@ export function Navbar({ locale, dict, services }: NavbarProps) {
             className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700 text-slate-200 transition hover:bg-slate-900"
             aria-expanded={open}
             aria-controls="mobile-menu"
-            onClick={() => (open ? closeMobile() : setOpen(true))}
+            onClick={() => (open ? closeMobile() : openMobile())}
           >
             <span className="sr-only">{dict.nav.menu}</span>
             {open ? <X className="h-5 w-5" strokeWidth={2} /> : <Menu className="h-5 w-5" strokeWidth={2} />}
@@ -165,14 +207,31 @@ export function Navbar({ locale, dict, services }: NavbarProps) {
         </div>
       </div>
 
+      {/* Mobile menu: drops down over the page (absolute, below the sticky header) instead of
+          pushing the content down. A dimmed backdrop covers the rest of the screen; tapping it closes the menu. */}
       <AnimatePresence initial={false}>
         {open ? (
           <motion.div
+            key="mobile-backdrop"
+            aria-hidden
+            className="absolute inset-x-0 top-full h-dvh bg-slate-950/70 lg:hidden"
+            onClick={closeMobile}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+          />
+        ) : null}
+        {open ? (
+          <motion.div
+            key="mobile-menu"
             id="mobile-menu"
-            className="max-h-[calc(100dvh-4.25rem)] overflow-y-auto border-t border-slate-800 bg-slate-950 lg:hidden"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
+            className="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain border-y border-slate-800 bg-slate-950 shadow-2xl shadow-black/60 lg:hidden"
+            // Revealed top-down with a clip-path: unlike a height: "auto" animation it needs no
+            // layout measuring, which would reset the page's scroll position mid-scroll.
+            initial={{ clipPath: "inset(0% 0% 100% 0%)", opacity: 0 }}
+            animate={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }}
+            exit={{ clipPath: "inset(0% 0% 100% 0%)", opacity: 0 }}
             transition={{ duration: 0.28, ease: easeOutSoft }}
           >
             <div className="mx-auto flex max-w-3xl flex-col gap-1 px-4 py-4">
@@ -233,7 +292,7 @@ export function Navbar({ locale, dict, services }: NavbarProps) {
                         <a
                           href={localizedPath(locale, "/#services")}
                           className="ml-3 flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-sky-400 hover:bg-slate-900 hover:text-sky-300"
-                          onClick={closeMobile}
+                          onClick={goToSection}
                         >
                           {dict.nav.allServices}
                           <ArrowRight className="h-4 w-4" aria-hidden />
@@ -248,7 +307,7 @@ export function Navbar({ locale, dict, services }: NavbarProps) {
                   key={href}
                   href={href}
                   className="rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-slate-900"
-                  onClick={closeMobile}
+                  onClick={goToSection}
                   initial={{ opacity: 0, x: -8 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.09 + i * 0.05 }}
